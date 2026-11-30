@@ -39,8 +39,17 @@ cat exemplo.json | python app.py -
 
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Ocorrências enviadas acima desse limite não serão carregadas.
 
+
+## Novo recurso
+
+A lista opcional `tipos` filtra ocorrências ativas por categoria sem distinção de caixa e acentos. A validade temporal e gravidade continuam sendo respeitadas; os dados são cadastrados, não um feed ao vivo.
+
 ## Código e roteiro de estudo
 
 Como testar uma ocorrência cuja vigência termina hoje sem depender do relógio real? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Privacidade das rotas
+
+Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.

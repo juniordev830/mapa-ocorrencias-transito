@@ -48,12 +48,20 @@ def run(data):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     ocorrencias = data["ocorrencias"]
-    if not isinstance(ocorrencias, list) or any(not isinstance(item, dict) for item in ocorrencias):
-        raise ValueError("O campo ocorrencias deve ser uma lista de objetos.")
+    if (not isinstance(ocorrencias, list) or len(ocorrencias) > 5000
+            or any(not isinstance(item, dict) for item in ocorrencias)):
+        raise ValueError("O campo ocorrencias deve conter até 5000 objetos.")
     dia = data_iso(data["data"])
     minima = inteiro(data.get("gravidade_minima", 1), 1)
     if minima > 3:
         raise ValueError("A gravidade mínima deve estar entre 1 e 3.")
+    pesquisa = data.get("tipos")
+    if pesquisa is not None and (not isinstance(pesquisa, list) or not pesquisa):
+        raise ValueError("tipos deve ser uma lista não vazia de textos.")
+    from unicodedata import normalize, combining
+    def chave(value):
+        return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
+    filtro = {chave(tipo) for tipo in pesquisa} if pesquisa is not None else None
     ativas = []
     for item in ocorrencias:
         inicio = data_iso(item["inicio"])
@@ -61,9 +69,12 @@ def run(data):
         gravidade = inteiro(item["gravidade"], 1)
         if inicio > fim or gravidade > 3:
             raise ValueError("Use um período crescente e gravidade de 1 a 3.")
+        local = texto(item["local"])
+        tipo = texto(item["tipo"])
         if inicio <= dia <= fim and gravidade >= minima:
-            local = texto(item["local"])
-            ativas.append({"local": local, "tipo": texto(item["tipo"]), "gravidade": gravidade,
+            if filtro is not None and chave(tipo) not in filtro:
+                continue
+            ativas.append({"local": local, "tipo": tipo, "gravidade": gravidade,
                            "google_maps": busca(local)})
     ativas.sort(key=lambda item: (-item["gravidade"], item["local"]))
     return {"ocorrencias": ativas, "ativas": len(ativas)}
