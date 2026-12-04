@@ -15,7 +15,9 @@ python -m unittest -v
 
 ## Uso
 
-As datas devem ser datas reais do calendário, no formato `AAAA-MM-DD` (por exemplo, `2026-11-15`); formatos compactos, dias impossíveis e separadores alternativos são rejeitados.\n\nAs ocorrências do exemplo são fictícias. Informe sua data de consulta e as datas de início e fim de cada ocorrência, inclusive. O programa ordena as ativas por gravidade e oferece um link de mapa por ponto.
+As datas devem ser datas reais do calendário, no formato `AAAA-MM-DD` (por exemplo, `2026-11-15`); formatos compactos, dias impossíveis e separadores alternativos são rejeitados.
+
+As ocorrências do exemplo são fictícias. Informe sua data de consulta e as datas de início e fim de cada ocorrência, inclusive. O programa ordena as ativas por gravidade e oferece um link de mapa por ponto.
 
 ## Google Maps
 
@@ -43,6 +45,10 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Ocorrê
 ## Novo recurso
 
 A lista opcional `tipos` filtra ocorrências ativas por categoria sem distinção de caixa e acentos. A validade temporal e gravidade continuam sendo respeitadas; os dados são cadastrados, não um feed ao vivo.
+
+## Resumo sem endereços
+
+Use `python app.py exemplo.json --resumo` para gerar um JSON apenas com o total de ocorrências ativas e as contagens por gravidade (3, 2 e 1, incluindo níveis com zero). A data e os filtros de gravidade e tipo continuam valendo. O resumo não mostra locais, tipos individuais nem links do Maps e não pode ser combinado com `--csv`. Sem a opção, as saídas JSON e CSV continuam iguais.
 
 ## Código e roteiro de estudo
 

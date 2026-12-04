@@ -80,6 +80,17 @@ def run(data):
     return {"ocorrencias": ativas, "ativas": len(ativas)}
 
 
+def resumo_por_gravidade(relatorio):
+    """Gera um resumo sem locais nem links a partir das ocorrências filtradas."""
+    contagens = {1: 0, 2: 0, 3: 0}
+    for item in relatorio["ocorrencias"]:
+        contagens[item["gravidade"]] += 1
+    return {"ativas": relatorio["ativas"], "por_gravidade": [
+        {"gravidade": nivel, "quantidade": contagens[nivel]}
+        for nivel in (3, 2, 1)
+    ]}
+
+
 import argparse
 from contextlib import nullcontext
 import sys
@@ -106,7 +117,9 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as ocorrências ativas por gravidade em CSV")
+    saida = parser.add_mutually_exclusive_group()
+    saida.add_argument("--csv", action="store_true", help="Exportar as ocorrências ativas por gravidade em CSV")
+    saida.add_argument("--resumo", action="store_true", help="Mostrar somente contagens por gravidade, sem locais ou links")
     args = parser.parse_args()
 
     try:
@@ -132,6 +145,8 @@ def main():
     if args.csv:
         escrever_csv(result, sys.stdout)
     else:
+        if args.resumo:
+            result = resumo_por_gravidade(result)
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
 
