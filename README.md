@@ -19,6 +19,10 @@ As datas devem ser datas reais do calendário, no formato `AAAA-MM-DD` (por exem
 
 As ocorrências do exemplo são fictícias. Informe sua data de consulta e as datas de início e fim de cada ocorrência, inclusive. O programa ordena as ativas por gravidade e oferece um link de mapa por ponto.
 
+Os textos precisam ser representáveis em UTF-8. Se um local, tipo ou filtro
+contiver um caractere Unicode incompleto, o programa informa o erro sem
+imprimir um relatório parcial. Acentos e emojis completos são preservados.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.

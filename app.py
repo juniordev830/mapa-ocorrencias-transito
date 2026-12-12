@@ -9,6 +9,10 @@ def texto(value, max_chars=300):
         raise ValueError(f"Use texto com até {max_chars} caracteres.")
     if any(ord(char) < 32 or ord(char) == 127 for char in normalized):
         raise ValueError("O texto não pode conter caracteres de controle.")
+    try:
+        normalized.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("O texto contém um caractere Unicode incompleto.") from None
     return normalized
 
 
