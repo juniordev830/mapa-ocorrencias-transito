@@ -48,7 +48,7 @@ def data_iso(value):
     return date.fromisoformat(value)
 
 
-def run(data):
+def run(data, *, incluir_detalhes=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     ocorrencias = data["ocorrencias"]
@@ -78,9 +78,13 @@ def run(data):
         if inicio <= dia <= fim and gravidade >= minima:
             if filtro is not None and chave(tipo) not in filtro:
                 continue
-            ativas.append({"local": local, "tipo": tipo, "gravidade": gravidade,
-                           "google_maps": busca(local)})
-    ativas.sort(key=lambda item: (-item["gravidade"], item["local"]))
+            if incluir_detalhes:
+                ativas.append({"local": local, "tipo": tipo, "gravidade": gravidade,
+                               "google_maps": busca(local)})
+            else:
+                ativas.append({"gravidade": gravidade})
+    if incluir_detalhes:
+        ativas.sort(key=lambda item: (-item["gravidade"], item["local"]))
     return {"ocorrencias": ativas, "ativas": len(ativas)}
 
 
@@ -139,7 +143,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = run(data, incluir_detalhes=not args.resumo)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:

@@ -52,7 +52,7 @@ A lista opcional `tipos` filtra ocorrências ativas por categoria sem distinçã
 
 ## Resumo sem endereços
 
-Use `python app.py exemplo.json --resumo` para gerar um JSON apenas com o total de ocorrências ativas e as contagens por gravidade (3, 2 e 1, incluindo níveis com zero). A data e os filtros de gravidade e tipo continuam valendo. O resumo não mostra locais, tipos individuais nem links do Maps e não pode ser combinado com `--csv`. Sem a opção, as saídas JSON e CSV continuam iguais.
+Use `python app.py exemplo.json --resumo` para gerar um JSON apenas com o total de ocorrências ativas e as contagens por gravidade (3, 2 e 1, incluindo níveis com zero). A data e os filtros de gravidade e tipo continuam valendo. O resumo continua validando os registros, mas não gera links do Maps nem mostra locais ou tipos individuais. Não pode ser combinado com `--csv`. Sem a opção, as saídas JSON e CSV continuam iguais.
 
 ## Código e roteiro de estudo
 
