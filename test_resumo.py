@@ -71,3 +71,18 @@ class ResumoCliTest(unittest.TestCase):
         resultado = self.executar([], "--resumo", "--csv")
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, "")
+
+    def test_data_de_consulta_no_resumo_sem_editar_entrada(self):
+        base = {"local": "Rua fictícia", "tipo": "Obra fictícia",
+                "inicio": "2026-11-13", "fim": "2026-11-14", "gravidade": 3}
+        resultado = self.executar([base], "--resumo", "--data", "2026-11-14")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(resultado.stdout), {"ativas": 1, "por_gravidade": [
+            {"gravidade": 3, "quantidade": 1},
+            {"gravidade": 2, "quantidade": 0},
+            {"gravidade": 1, "quantidade": 0},
+        ]})
+        for filtros, dia in (({}, "2026-02-30"), ({"data": "inválida"}, "2026-11-14")):
+            invalido = self.executar([base], "--resumo", "--data", dia, **filtros)
+            self.assertEqual(invalido.returncode, 2)
+            self.assertEqual(invalido.stdout, "")

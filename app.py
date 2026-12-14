@@ -48,7 +48,7 @@ def data_iso(value):
     return date.fromisoformat(value)
 
 
-def run(data, *, incluir_detalhes=True):
+def run(data, *, incluir_detalhes=True, data_consulta=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     ocorrencias = data["ocorrencias"]
@@ -56,6 +56,8 @@ def run(data, *, incluir_detalhes=True):
             or any(not isinstance(item, dict) for item in ocorrencias)):
         raise ValueError("O campo ocorrencias deve conter até 5000 objetos.")
     dia = data_iso(data["data"])
+    if data_consulta is not None:
+        dia = data_iso(data_consulta)
     minima = inteiro(data.get("gravidade_minima", 1), 1)
     if minima > 3:
         raise ValueError("A gravidade mínima deve estar entre 1 e 3.")
@@ -125,6 +127,7 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
+    parser.add_argument("--data", metavar="AAAA-MM-DD", help="Consultar outra data sem alterar o arquivo")
     saida = parser.add_mutually_exclusive_group()
     saida.add_argument("--csv", action="store_true", help="Exportar as ocorrências ativas por gravidade em CSV")
     saida.add_argument("--resumo", action="store_true", help="Mostrar somente contagens por gravidade, sem locais ou links")
@@ -143,7 +146,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_detalhes=not args.resumo)
+        result = run(data, incluir_detalhes=not args.resumo, data_consulta=args.data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
