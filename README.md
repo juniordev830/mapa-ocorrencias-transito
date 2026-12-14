@@ -54,6 +54,11 @@ A lista opcional `tipos` filtra ocorrências ativas por categoria sem distinçã
 
 Use `python app.py exemplo.json --resumo` para gerar um JSON apenas com o total de ocorrências ativas e as contagens por gravidade (3, 2 e 1, incluindo níveis com zero). A data e os filtros de gravidade e tipo continuam valendo. O resumo continua validando os registros, mas não gera links do Maps nem mostra locais ou tipos individuais. Não pode ser combinado com `--csv`. Sem a opção, as saídas JSON e CSV continuam iguais.
 
+Para consultar outro dia sem editar o catálogo, use
+`python app.py exemplo.json --resumo --data 2026-11-14`.
+A data é inclusiva e também pode ser usada na saída detalhada ou em CSV.
+O arquivo de origem inteiro continua sendo validado.
+
 ## Código e roteiro de estudo
 
 Como testar uma ocorrência cuja vigência termina hoje sem depender do relógio real? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
