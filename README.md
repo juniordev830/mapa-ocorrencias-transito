@@ -4,6 +4,34 @@
 
 Filtre registros locais de obras, alagamentos e bloqueios por data de validade.
 
+## Mapa da arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+[`app.py`](app.py) valida e filtra os registros localmente. [`relatorio_csv.py`](relatorio_csv.py) formata a saída de planilha. `--resumo` não inclui endereços nem links; nos modos detalhados os links são montados, não consultados pelo programa.
+
+```mermaid
+flowchart TD
+  subgraph MAPA["Fluxo do projeto"]
+    A("Arquivo JSON ou stdin<br/>exemplo.json")
+    B("Validação e seleção de ocorrências<br/>run em app.py")
+    C("Detalhes e links de rota<br/>app.py")
+    D("Relatório detalhado<br/>JSON")
+    E("Exportação de planilha<br/>relatorio_csv.py")
+    F("Resumo por gravidade<br/>resumo_por_gravidade em app.py")
+    A -->|"alimenta"| B
+    B -->|"seleciona ativos para"| C
+    C -->|"emite"| D
+    C -->|"fornece linhas para"| E
+    B -->|"conta sem gerar links no"| F
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440
+  classDef output fill:#e6f4ea,stroke:#82a993,color:#20362b
+  class A,B,C,D,E card
+  class F output
+  style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642
+```
+
 ## Rodar
 
 Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
