@@ -48,7 +48,7 @@ def data_iso(value):
     return date.fromisoformat(value)
 
 
-def run(data, *, incluir_detalhes=True, data_consulta=None):
+def run(data, *, incluir_detalhes=True, data_consulta=None, tipos_consulta=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     ocorrencias = data["ocorrencias"]
@@ -61,13 +61,24 @@ def run(data, *, incluir_detalhes=True, data_consulta=None):
     minima = inteiro(data.get("gravidade_minima", 1), 1)
     if minima > 3:
         raise ValueError("A gravidade mínima deve estar entre 1 e 3.")
-    pesquisa = data.get("tipos")
-    if pesquisa is not None and (not isinstance(pesquisa, list) or not pesquisa):
-        raise ValueError("tipos deve ser uma lista não vazia de textos.")
     from unicodedata import normalize, combining
+
     def chave(value):
-        return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c))
-    filtro = {chave(tipo) for tipo in pesquisa} if pesquisa is not None else None
+        return "".join(c for c in normalize("NFKD", texto(value).casefold()) if not combining(c)).strip()
+
+    def filtro_tipos(tipos):
+        if tipos is None:
+            return None
+        if not isinstance(tipos, list) or not tipos:
+            raise ValueError("tipos deve ser uma lista não vazia de textos.")
+        selecionados = {chave(tipo) for tipo in tipos}
+        if "" in selecionados:
+            raise ValueError("Informe um tipo não vazio após normalização.")
+        return selecionados
+
+    filtro = filtro_tipos(data.get("tipos"))
+    if tipos_consulta is not None:
+        filtro = filtro_tipos(tipos_consulta)
     ativas = []
     for item in ocorrencias:
         inicio = data_iso(item["inicio"])
@@ -128,6 +139,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--data", metavar="AAAA-MM-DD", help="Consultar outra data sem alterar o arquivo")
+    parser.add_argument("--tipo", action="append", metavar="CATEGORIA",
+                        help="Substituir tipos do arquivo; repita para escolher mais de um")
     saida = parser.add_mutually_exclusive_group()
     saida.add_argument("--csv", action="store_true", help="Exportar as ocorrências ativas por gravidade em CSV")
     saida.add_argument("--resumo", action="store_true", help="Mostrar somente contagens por gravidade, sem locais ou links")
@@ -146,7 +159,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_detalhes=not args.resumo, data_consulta=args.data)
+        result = run(data, incluir_detalhes=not args.resumo, data_consulta=args.data, tipos_consulta=args.tipo)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:

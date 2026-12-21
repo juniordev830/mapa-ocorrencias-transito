@@ -78,6 +78,12 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Ocorrê
 
 A lista opcional `tipos` filtra ocorrências ativas por categoria sem distinção de caixa e acentos. A validade temporal e gravidade continuam sendo respeitadas; os dados são cadastrados, não um feed ao vivo.
 
+Para escolher categorias na hora, sem alterar o arquivo, use
+`python app.py exemplo.json --tipo obra --tipo bloqueio --resumo`.
+Cada `--tipo` acrescenta uma categoria à seleção da consulta. Juntas, as
+categorias da CLI substituem o filtro `tipos` salvo; data e gravidade
+continuam valendo. Sem `--tipo`, o filtro salvo continua em uso.
+
 ## Resumo sem endereços
 
 Use `python app.py exemplo.json --resumo` para gerar um JSON apenas com o total de ocorrências ativas e as contagens por gravidade (3, 2 e 1, incluindo níveis com zero). A data e os filtros de gravidade e tipo continuam valendo. O resumo continua validando os registros, mas não gera links do Maps nem mostra locais ou tipos individuais. Não pode ser combinado com `--csv`. Sem a opção, as saídas JSON e CSV continuam iguais.
