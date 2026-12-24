@@ -13,9 +13,9 @@ Filtre registros locais de obras, alagamentos e bloqueios por data de validade.
 ```mermaid
 flowchart TD
   subgraph MAPA["Fluxo do projeto"]
-    A("Arquivo JSON ou stdin<br/>exemplo.json")
+    A("Arquivo regular ou stdin UTF-8<br/>ler_entrada em app.py")
     B("Validação e seleção de ocorrências<br/>run em app.py")
-    C("Detalhes e links de rota<br/>app.py")
+    C("Detalhes e links de busca<br/>busca em app.py")
     D("Relatório detalhado<br/>JSON")
     E("Exportação de planilha<br/>relatorio_csv.py")
     F("Resumo por gravidade<br/>resumo_por_gravidade em app.py")
@@ -53,11 +53,11 @@ imprimir um relatório parcial. Acentos e emojis completos são preservados.
 
 ## Google Maps
 
-Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
+Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. O programa gera links de busca por local, não calcula rotas nem verifica se uma via está bloqueada. Confira as condições reais antes de se deslocar. Os valores numéricos no arquivo de exemplo são demonstrações.
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão 1.0.0 funcional por linha de comando para consultas locais em Linux, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
 Use o campo opcional `gravidade_minima` na entrada para exibir somente ocorrências ativas com gravidade igual ou superior ao valor informado, de 1 a 3. O padrão é 1.
 
@@ -102,3 +102,37 @@ Mantido por [João Junior](https://github.com/juniordev830).
 ## Privacidade das rotas
 
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
+
+
+## Distribuição fonte e limites
+
+Versão 1.0.0 para consulta individual offline em Linux, Python 3.10+.
+A entrada UTF-8 (BOM opcional) limita-se a 1.000.000 bytes e 5.000
+ocorrências; textos têm até 300 caracteres. Controles C0/C1 e DEL são
+recusados inclusive nas bordas do texto. Arquivos precisam ser regulares,
+sem link simbólico final; verificamos o descritor após abrir. Erros de
+leitura e chaves JSON repetidas não expõem caminhos ou nomes; erros de
+dados não produzem relatório parcial. Retorno 0 indica sucesso,
+2 indica erro nos dados, argumentos ou leitura.
+
+Use `--resumo` para compartilhar contagens sem endereços ou links.
+Saída detalhada inclui locais; abrir o link transmite o local ao Google.
+Não há requisições de rede, GPS, persistência, navegação ou atualização
+em tempo real. Os registros são fornecidos pelo operador e não verificados
+contra fatos externos. O arquivo original é somente leitura; nunca
+redirecione a saída do shell para o próprio arquivo de entrada.
+
+Para gerar e verificar o pacote a partir de uma cópia limpa:
+
+```bash
+python empacotar.py
+python verificar_distribuicao.py
+```
+
+O pacote inclui lista explícita de fontes, licença MIT existente,
+documentação, demonstração fictícia e testes, sem dados privados,
+interpretador Python ou bibliotecas de terceiros. O verificador compara
+dois ZIPs e executa os testes e fluxos principais na extração; também
+mede a mediana de cinco processos com 10, 100, 1.000 e 5.000 registros
+fictícios. Consulte [CHANGELOG](CHANGELOG.md). Para reverter, extraia outro
+pacote validado em uma pasta separada: não há migração de dados.
