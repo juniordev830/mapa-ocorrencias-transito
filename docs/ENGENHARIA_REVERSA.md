@@ -6,21 +6,24 @@ Filtro de ocorrências locais pela validade das informações. Em app.py, data_i
 
 **Tecnologias identificadas** · Python.
 
-**Revisão de referência** · `150422379828`.
+**Revisão de referência** · distribuição fonte 1.0.0.
 
 ```mermaid
 flowchart TD
-    Input["Arquivo JSON"] --> CLI["app.py · main"]
+    Input["Arquivo JSON regular ou stdin"] --> Read["app.py · ler_entrada"]
+    Read --> CLI["app.py · main / JSON estrito"]
     CLI --> Rules["app.py · run"]
     Rules --> Standard["Resultado da análise"]
     Standard --> CSV["relatorio_csv.py"]
+    Standard --> JSON["Detalhes JSON"]
+    Rules --> Summary["resumo_por_gravidade"]
 ```
 
 ## Mapa do código
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
-| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `_url`, `busca`, `data_iso`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `_url`, `busca`, `data_iso`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `ler_entrada`, `main` |
 | [relatorio_csv.py](../relatorio_csv.py) | Implementação | `celula`, `linhas`, `escrever_csv` |
 
 ## Roteiro de estudo e desenvolvimento
